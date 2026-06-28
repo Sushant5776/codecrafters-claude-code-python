@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -23,23 +24,23 @@ def main():
         messages=[{"role": "user", "content": args.p}],
         tools=[
             {
-  "type": "function",
-  "function": {
-    "name": "Read",
-    "description": "Read and return the contents of a file",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "file_path": {
-          "type": "string",
-          "description": "The path to the file to read"
-        }
-      },
-      "required": ["file_path"]
-    }
-  }
-} 
-        ]
+                "type": "function",
+                "function": {
+                    "name": "Read",
+                    "description": "Read and return the contents of a file",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to read",
+                            }
+                        },
+                        "required": ["file_path"],
+                    },
+                },
+            }
+        ],
     )
 
     if not chat.choices or len(chat.choices) == 0:
@@ -48,8 +49,23 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    if "tool_calls" in chat.choices[0]["message"]:
+        tool_call = chat.choices[0]["message"]["tool_calls"][0]
+        function_name = tool_call["function"]["name"]
+        function_arguments = json.loads(tool_call["function"]["arguments"])
+
+        match function_name:
+            case "Read":
+                if os.path.exists(function_arguments["file_path"]):
+                    with open(function_arguments["file_path"], "r") as file:
+                        file_content = file.read()
+                    print(file_content)
+                else:
+                    raise FileNotFoundError(
+                        f"File not found: {function_arguments['file_path']}"
+                    )
+    else:
+        print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
