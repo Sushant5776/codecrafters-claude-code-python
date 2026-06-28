@@ -132,7 +132,7 @@ def main():
 					})
 				case "Bash":
 					command = function_arguments["command"]
-					result = subprocess.run(command, capture_output=True, text=True)
+					result = subprocess.run(command, shell=True, capture_output=True, text=True)
 					messages.append({
 						"role": "tool",
 						"tool_call_id": tool_call.id,
