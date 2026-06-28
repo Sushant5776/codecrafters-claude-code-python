@@ -133,11 +133,11 @@ def main():
 				case "Bash":
 					command = function_arguments["command"]
 					result = subprocess.run(command, capture_output=True, text=True)
-					message = {
+					messages.append({
 						"role": "tool",
 						"tool_call_id": tool_call.id,
 						"content": result.stdout if result.returncode == 0 else result.stderr
-					}
+					})
 				case _:
 					raise ValueError(f"Unknown function: {function_name}")
 
