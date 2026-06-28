@@ -10,63 +10,64 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("-p", required=True)
-    args = p.parse_args()
+	p = argparse.ArgumentParser()
+	p.add_argument("-p", required=True)
+	args = p.parse_args()
 
-    if not API_KEY:
-        raise RuntimeError("OPENROUTER_API_KEY is not set")
+	if not API_KEY:
+		raise RuntimeError("OPENROUTER_API_KEY is not set")
 
-    client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+	client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[
-            {
-                "type": "function",
-                "function": {
-                    "name": "Read",
-                    "description": "Read and return the contents of a file",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "file_path": {
-                                "type": "string",
-                                "description": "The path to the file to read",
-                            }
-                        },
-                        "required": ["file_path"],
-                    },
-                },
-            }
-        ],
-    )
+	chat = client.chat.completions.create(
+		model="anthropic/claude-haiku-4.5",
+		messages=[{"role": "user", "content": args.p}],
+		tools=[
+			{
+				"type": "function",
+				"function": {
+					"name": "Read",
+					"description": "Read and return the contents of a file",
+					"parameters": {
+						"type": "object",
+						"properties": {
+							"file_path": {
+								"type": "string",
+								"description": "The path to the file to read",
+							}
+						},
+						"required": ["file_path"],
+					},
+				},
+			}
+		],
+	)
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+	if not chat.choices or len(chat.choices) == 0:
+		raise RuntimeError("no choices in response")
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+	# You can use print statements as follows for debugging, they'll be visible when running tests.
+	print("Logs from your program will appear here!", file=sys.stderr)
+	print(chat.choices)
 
-    if "tool_calls" in chat.choices[0]["message"]:
-        tool_call = chat.choices[0]["message"]["tool_calls"][0]
-        function_name = tool_call["function"]["name"]
-        function_arguments = json.loads(tool_call["function"]["arguments"])
+	if "tool_calls" in chat.choices[0]["message"]:
+		tool_call = chat.choices[0]["message"]["tool_calls"][0]
+		function_name = tool_call["function"]["name"]
+		function_arguments = json.loads(tool_call["function"]["arguments"])
 
-        match function_name:
-            case "Read":
-                if os.path.exists(function_arguments["file_path"]):
-                    with open(function_arguments["file_path"], "r") as file:
-                        file_content = file.read()
-                    print(file_content)
-                else:
-                    raise FileNotFoundError(
-                        f"File not found: {function_arguments['file_path']}"
-                    )
-    else:
-        print(chat.choices[0].message.content)
+		match function_name:
+			case "Read":
+				if os.path.exists(function_arguments["file_path"]):
+					with open(function_arguments["file_path"], "r") as file:
+						file_content = file.read()
+					print(file_content)
+				else:
+					raise FileNotFoundError(
+						f"File not found: {function_arguments['file_path']}"
+					)
+	else:
+		print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
-    main()
+	main()
