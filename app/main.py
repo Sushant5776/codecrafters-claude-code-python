@@ -44,6 +44,27 @@ def main():
 							"required": ["file_path"],
 						},
 					},
+				},
+				{
+					"type": "function",
+					"function": {
+						"name": "Write",
+						"description": "Write content to a file",
+						"parameters": {
+						"type": "object",
+						"required": ["file_path", "content"],
+						"properties": {
+							"file_path": {
+							"type": "string",
+							"description": "The path of the file to write to"
+							},
+							"content": {
+							"type": "string",
+							"description": "The content to write to the file"
+							}
+						}
+						}
+					}
 				}
 			],
 		)
@@ -67,6 +88,7 @@ def main():
 			match function_name:
 				case "Read":
 					file_path = function_arguments["file_path"]
+
 					if not os.path.exists(file_path):
 						raise FileNotFoundError(f"File not found: {file_path}")
 
@@ -77,6 +99,18 @@ def main():
 						"role": "tool",
 						"tool_call_id": tool_call.id,
 						"content": file_content,
+					})
+				case "Write":
+					file_path = function_arguments["file_path"]
+					content = function_arguments["content"]
+
+					with open(file_path, "w") as file:
+						file.write(content)
+					
+					messages.append({
+						"role": "tool",
+						"tool_call_id": tool_call.id,
+						"content": content
 					})
 				case _:
 					raise ValueError(f"Unknown function: {function_name}")
