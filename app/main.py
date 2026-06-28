@@ -50,10 +50,10 @@ def main():
 	print("Logs from your program will appear here!", file=sys.stderr)
 	print(chat.choices)
 
-	if "tool_calls" in chat.choices[0]["message"]:
-		tool_call = chat.choices[0]["message"]["tool_calls"][0]
-		function_name = tool_call["function"]["name"]
-		function_arguments = json.loads(tool_call["function"]["arguments"])
+	if "tool_calls" in chat.choices[0].message:
+		tool_call = chat.choices[0].message.tool_calls[0]
+		function_name = tool_call.function.name
+		function_arguments = json.loads(tool_call.function.arguments)
 
 		match function_name:
 			case "Read":
